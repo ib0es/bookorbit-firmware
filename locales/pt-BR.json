@@ -343,6 +343,8 @@
     "WEB_HTML_WIFI_SSID": "Nome da rede Wi-Fi (SSID)",
     "WEB_HTML_WIFI_PASS": "Senha do Wi-Fi",
     "WEB_HTML_PASS_KEEP": "Deixe em branco para manter a senha salva",
+    "WEB_HTML_HTTP_HEADERS": "Cabeçalhos HTTP adicionais (um “Nome: valor” por linha)",
+    "WEB_HTML_HTTP_HEADERS_HINT": "Enviados só para o servidor acima, por exemplo o token de acesso de um proxy reverso. Vazio: mantém os salvos; - remove-os.",
     "WEB_HTML_SYNC_HEADING": "Sincronizar progresso de leitura",
     "WEB_HTML_BTN_SAVE": "Salvar configurações",
     "WEB_HTML_FOOTER": "Book Orbit • %DEVICE% • Leitor autônomo com tela E-Ink",

@@ -10,6 +10,7 @@
 
 #include "app/app_state.h"
 #include "../core/book_formats.h"
+#include "../core/extra_headers.h"
 #include "../core/time_utils.h"
 #include "../core/template_stream.h"
 #include "../core/ui_port.h"
@@ -92,6 +93,7 @@ details:not([open]) summary::after { content: '▸'; }
 .fg { margin-bottom: 12px; }
 .fg:last-child { margin-bottom: 2px; }
 label.lbl { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #444; }
+textarea { width: 100%; box-sizing: border-box; padding: 10px 11px; border: 1px solid #ccc; border-radius: 6px; font: 13px ui-monospace, monospace; background: #fff; color: #111; resize: vertical; }
 input[type='text'], input[type='password'], select { width: 100%; box-sizing: border-box; padding: 10px 11px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; background: #fff; color: #111; }
 input:focus, select:focus { border-color: #000; outline: none; }
 label.chk { display: flex; align-items: center; font-size: 14px; font-weight: 400; color: #222; cursor: pointer; margin-bottom: 10px; }
@@ -1032,6 +1034,19 @@ void addInput(PortalWriter& out, const char* type, const char* name, const char*
     out += "'></div>\n";
 }
 
+// A secret multi-line field: the saved value is never sent back to the page.
+void addSecretTextarea(PortalWriter& out, const char* name, const char* label, const char* hint, bool hasValue) {
+    out += "<div class='fg'><label class='lbl'>";
+    out += htmlEscape(label);
+    out += "</label><textarea name='";
+    out += name;
+    out += "' rows='3' autocomplete='off' autocapitalize='off' spellcheck='false' placeholder='";
+    out += htmlEscape(hasValue ? "\xE2\x80\xA2\xE2\x80\xA2\xE2\x80\xA2" : "CF-Access-Client-Id: ...");
+    out += "'></textarea><p class='desc' style='margin:4px 0 0'>";
+    out += htmlEscape(hint);
+    out += "</p></div>\n";
+}
+
 void addCheckbox(PortalWriter& out, const char* name, const char* label, bool checked) {
     out += "<label class='chk'><input type='checkbox' name='";
     out += name;
@@ -1120,6 +1135,8 @@ void streamPortalPage(WebServer& server, const AppConfig& cfg, const std::vector
     addInput(out, "password", "password", tr(MsgId::WEB_HTML_PASSWORD), "", passHint.c_str());
     addInput(out, "text", "wifi_ssid", tr(MsgId::WEB_HTML_WIFI_SSID), cfg.wifiSsid, "Wi-Fi SSID");
     addInput(out, "password", "wifi_pass", tr(MsgId::WEB_HTML_WIFI_PASS), "", passHint.c_str());
+    addSecretTextarea(out, "http_headers", tr(MsgId::WEB_HTML_HTTP_HEADERS), tr(MsgId::WEB_HTML_HTTP_HEADERS_HINT),
+                      cfg.httpHeaders.length() > 0);
     endSection(out);
 
     // 2. Sync schedule
@@ -1371,6 +1388,22 @@ void applySubmittedConfig(WebServer& server, AppConfig& cfg, bool refreshFont = 
         cfg.wifiPass = server.arg("wifi_pass");
     } else if (cfg.wifiSsid != oldSsid) {
         cfg.wifiPass = "";
+    }
+
+    // Extra headers are credentials like the passwords: empty keeps the saved
+    // ones, "-" clears them, anything else that parses replaces them.
+    if (server.hasArg("http_headers")) {
+        String h = server.arg("http_headers");
+        h.trim();
+        if (h == "-") {
+            cfg.httpHeaders = "";
+        } else if (h.length() > 0) {
+            std::vector<ExtraHeaders::Header> parsed;
+            if (ExtraHeaders::parse(h.c_str(), parsed) == ExtraHeaders::ParseError::None)
+                cfg.httpHeaders = h;
+            else
+                Serial.println("[Web] Extra HTTP headers not saved: they do not parse");
+        }
     }
 
     if (cfg.serverHost != oldHost || cfg.bookOrbitUser != oldUser || passChanged) {

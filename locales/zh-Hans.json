@@ -343,6 +343,8 @@
     "WEB_HTML_WIFI_SSID": "Wi-Fi 网络名称（SSID）",
     "WEB_HTML_WIFI_PASS": "Wi-Fi 密码",
     "WEB_HTML_PASS_KEEP": "留空则保留已保存的密码",
+    "WEB_HTML_HTTP_HEADERS": "额外的 HTTP 请求头（每行一个“名称: 值”）",
+    "WEB_HTML_HTTP_HEADERS_HINT": "仅发送到上面的服务器，例如反向代理的访问令牌。留空则保留已保存的；输入 - 则删除。",
     "WEB_HTML_SYNC_HEADING": "同步阅读进度",
     "WEB_HTML_BTN_SAVE": "保存设置",
     "WEB_HTML_FOOTER": "Book Orbit • %DEVICE% • 独立式 E-Ink 阅读器",

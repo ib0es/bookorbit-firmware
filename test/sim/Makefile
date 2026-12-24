@@ -65,7 +65,7 @@ endif
 
 # web_config.cpp is the REAL portal (every handler), served through the WebServer stub
 # (stubs_net/WebServer.h) that plays the requests of <card>/portal_requests.json.
-NET_CXX  := src/net/bookorbit_client.cpp src/net/web_config.cpp src/core/bookorbit_protocol.cpp src/core/opds_stream_parser.cpp test/sim/fake_bookorbit.cpp
+NET_CXX  := src/net/bookorbit_client.cpp src/net/web_config.cpp src/core/bookorbit_protocol.cpp src/core/extra_headers.cpp src/core/opds_stream_parser.cpp test/sim/fake_bookorbit.cpp
 APP_OBJS := $(patsubst %.cpp,$(BUILD)/%.o,$(SIM_CXX) $(NET_CXX)) $(patsubst %.c,$(BUILD)/%.o,$(SIM_C))
 
 all: $(BUILD)/x4_headless $(BUILD)/reader_roundtrip $(BUILD)/engine_shots

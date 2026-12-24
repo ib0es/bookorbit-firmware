@@ -52,6 +52,9 @@ struct AppConfig {
     String bookOrbitUser = DEFAULT_BOOKORBIT_USER;
     String bookOrbitPass = DEFAULT_BOOKORBIT_PASS;
     String authToken = DEFAULT_BOOKORBIT_TOKEN;
+    // Extra HTTP headers sent to the server ("Name: value" lines), e.g. a
+    // reverse proxy's credentials; see core/extra_headers.h.
+    String httpHeaders = DEFAULT_BOOKORBIT_HTTP_HEADERS;
     bool syncOnBoot = false;
     bool syncOnSleep = false;
     bool syncOnClose = true;   // upload the position in the background after closing a book
