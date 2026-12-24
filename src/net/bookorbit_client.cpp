@@ -25,6 +25,30 @@ void takeServerTime(HTTPClient& http) { SyncClock::setFromHttpDate(http.header("
 
 BookOrbitClient::BookOrbitClient() {}
 
+bool BookOrbitClient::setExtraHeaders(const String& serverHost, const String& text) {
+    int line = 0;
+    const ExtraHeaders::ParseError err = ExtraHeaders::parse(text.c_str(), _extraHeaders, &line);
+    _extraHeadersOrigin = serverHost;
+    if (err != ExtraHeaders::ParseError::None) {
+        // Values are credentials: only the line number is logged.
+        Serial.printf("[BookOrbit] Extra HTTP headers ignored: error %d on line %d\n", (int)err, line);
+        return false;
+    }
+    if (!_extraHeaders.empty())
+        Serial.printf("[BookOrbit] %u extra HTTP header(s) set\n", (unsigned)_extraHeaders.size());
+    return true;
+}
+
+bool BookOrbitClient::carriesExtraHeaders(const String& url) const {
+    return !_extraHeaders.empty() && ExtraHeaders::sameOrigin(_extraHeadersOrigin.c_str(), url.c_str());
+}
+
+void BookOrbitClient::beginRequest(HTTPClient& http, const String& url) {
+    http.begin(url);
+    if (!carriesExtraHeaders(url)) return;
+    for (const auto& h : _extraHeaders) http.addHeader(h.name.c_str(), h.value.c_str());
+}
+
 String BookOrbitClient::buildUrl(const String& host, const String& path) {
     String h = host;
     h.trim();
@@ -174,7 +198,7 @@ bool BookOrbitClient::pingServer(const String& serverHost) {
 
     HTTPClient http;
     String url = buildUrl(serverHost, "/api/v1/health");
-    http.begin(url);
+    beginRequest(http, url);
     http.setTimeout(4000);
     http.addHeader("Connection", "close");
 
@@ -192,7 +216,7 @@ bool BookOrbitClient::login(const String& serverHost, const String& username, co
 
     HTTPClient http;
     String url = buildUrl(serverHost, "/api/v1/auth/login");
-    http.begin(url);
+    beginRequest(http, url);
     http.addHeader("Content-Type", "application/json");
     http.addHeader("Connection", "close");
     http.setTimeout(8000);
@@ -347,8 +371,8 @@ bool BookOrbitClient::fetchLibraries(const String& serverHost, const String& use
 
     HTTPClient http;
     String url = buildUrl(serverHost, "/api/v1/opds/libraries");
-    http.begin(url);
-    http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
+    beginRequest(http, url);
+    if (!carriesExtraHeaders(url)) http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
     http.setTimeout(15000);
     http.addHeader("Connection", "close");
 
@@ -431,8 +455,8 @@ bool BookOrbitClient::fetchCatalogFromUrl(const String& serverHost, const String
 
     for (int pageNo = 1; pageNo <= OPDS_MAX_PAGES && pageUrl.length() > 0; pageNo++) {
         HTTPClient http;
-        http.begin(pageUrl);
-        http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
+        beginRequest(http, pageUrl);
+        if (!carriesExtraHeaders(pageUrl)) http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
         http.setTimeout(15000);
         http.addHeader("Connection", "close");
 
@@ -582,8 +606,8 @@ bool BookOrbitClient::downloadFile(const String& serverHost, const String& fileU
     String fullUrl = cleanUrl.startsWith("http") ? cleanUrl : buildUrl(serverHost, cleanUrl);
     Serial.printf("[BookOrbit] Downloading file from: %s -> %s\n", fullUrl.c_str(), destSdPath.c_str());
 
-    http.begin(fullUrl);
-    http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
+    beginRequest(http, fullUrl);
+    if (!carriesExtraHeaders(fullUrl)) http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
     http.setTimeout(30000);
     http.addHeader("Connection", "close");
     http.addHeader("Accept-Encoding", "identity");
@@ -618,8 +642,8 @@ bool BookOrbitClient::downloadFile(const String& serverHost, const String& fileU
         Serial.printf("[BookOrbit] HTTP %d with %s auth, retrying with %s...\n", code,
                       authHeader.startsWith("Basic") ? "Basic" : "Bearer",
                       altHeader.startsWith("Basic") ? "Basic" : "Bearer");
-        http.begin(fullUrl);
-        http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
+        beginRequest(http, fullUrl);
+        if (!carriesExtraHeaders(fullUrl)) http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
         http.setTimeout(30000);
         http.addHeader("Connection", "close");
         http.addHeader("Accept-Encoding", "identity");
@@ -742,7 +766,7 @@ bool BookOrbitClient::fetchBookProgress(const String& serverHost, const String& 
 
     HTTPClient http;
     String url = buildUrl(serverHost, "/api/v1/books/" + String(bookId) + "/progress");
-    http.begin(url);
+    beginRequest(http, url);
     http.setTimeout(10000);
     http.addHeader("Connection", "close");
     http.addHeader("Authorization", "Bearer " + token);
@@ -755,7 +779,7 @@ bool BookOrbitClient::fetchBookProgress(const String& serverHost, const String& 
         http.end();
         Serial.println("[BookOrbit] Progress fetch returned 401, refreshing token...");
         if (login(serverHost, username, password, token)) {
-            http.begin(url);
+            beginRequest(http, url);
             http.setTimeout(10000);
             http.addHeader("Connection", "close");
             http.addHeader("Authorization", "Bearer " + token);
@@ -808,7 +832,7 @@ bool BookOrbitClient::updateBookProgress(const String& serverHost, const String&
 
     HTTPClient http;
     String url = buildUrl(serverHost, "/api/v1/reading-progress");
-    http.begin(url);
+    beginRequest(http, url);
     http.setTimeout(10000);
     http.addHeader("Connection", "close");
     http.addHeader("Content-Type", "application/json");
@@ -824,7 +848,7 @@ bool BookOrbitClient::updateBookProgress(const String& serverHost, const String&
         http.end();
         Serial.println("[BookOrbit] updateBookProgress returned 401, refreshing token...");
         if (login(serverHost, username, password, token)) {
-            http.begin(url);
+            beginRequest(http, url);
             http.setTimeout(10000);
             http.addHeader("Connection", "close");
             http.addHeader("Content-Type", "application/json");
@@ -860,7 +884,7 @@ int BookOrbitClient::authedRequest(const String& serverHost, const String& usern
     int code = 0;
     for (int attempt = 0; attempt < 2; attempt++) {
         HTTPClient http;
-        http.begin(url);
+        beginRequest(http, url);
         http.setTimeout(10000);
         http.addHeader("Connection", "close");
         http.addHeader("Authorization", "Bearer " + token);

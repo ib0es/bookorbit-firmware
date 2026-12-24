@@ -21,6 +21,11 @@
 //    "bookmarks":[{"id":1,"bookId":1,"fileId":101,"cfi":"epubcfi(...)","title":"..."}]}
 //                            -> web-reader bookmarks (GET/POST/DELETE /api/v1/books/:id/bookmarks)
 //    "failDelete":true       -> bookmark deletes answer HTTP 500
+//    "proxyHeader":"X-Proxy-Key: k"  -> an authenticating reverse proxy: a request to
+//                            the server without this header (name case-insensitive) answers
+//                            302 to a login page; requests to other hosts are logged with
+//                            "[FakeProxy] <host> carried=<0|1>" (extra headers must not leak)
+//    "foreignCovers":true    -> OPDS thumbnails point to http://cdn.other.test/... (another host)
 //   Any request to the KOSync API answers 404: the firmware must not use it.
 //   Legacy shorthand: {"percent":0.3,"page":0,"xpath":"","updatedAt":"NOW-100"} (file 101).
 //   "NOW+/-N" = now +/- N seconds; written back as ISO 8601 with milliseconds.
@@ -190,6 +195,8 @@ std::string query(const std::string& p, const char* key) {
     return p.substr(q + strlen(key) + 1, e == std::string::npos ? std::string::npos : e - q - strlen(key) - 1);
 }
 
+bool g_foreignCovers = false;
+
 std::string opdsFeed(int page) {
     const int size = 2, n = sizeof(kBooks) / sizeof(kBooks[0]);
     std::string x =
@@ -206,8 +213,8 @@ std::string opdsFeed(int page) {
              b.author +
              "</name></author>\n"
              "  <content type=\"text\">Описание &amp; аннотация</content>\n"
-             "  <link rel=\"http://opds-spec.org/image/thumbnail\" href=\"/api/v1/opds/" +
-             id +
+             "  <link rel=\"http://opds-spec.org/image/thumbnail\" href=\"" +
+             (g_foreignCovers ? "http://cdn.other.test" : "") + "/api/v1/opds/" + id +
              "/thumbnail\" type=\"image/jpeg\"/>\n"
              "  <link rel=\"http://opds-spec.org/acquisition\" href=\"/api/v1/opds/" +
              id + "/download?fileId=" + f + "&amp;selection=abc\" type=\"application/epub+zip\" title=\"EPUB\"/>\n";
@@ -561,7 +568,28 @@ Response handle(const Request& rq) {
         pressBack();
     }
     g_simFreeHeap = st["deviceHeap"] | (184u * 1024u);
-    Response r = route(rq, st, dirty);
+    g_foreignCovers = st["foreignCovers"] | false;
+    Response r;
+    const std::string proxy = st["proxyHeader"] | "";
+    bool blocked = false;
+    if (!proxy.empty()) {
+        const size_t colon = proxy.find(':');
+        std::string name = proxy.substr(0, colon), want = proxy.substr(colon + 1);
+        for (auto& c : name) c = (char)tolower((unsigned char)c);
+        while (!want.empty() && want[0] == ' ') want.erase(0, 1);
+        auto it = rq.headers.find(name);
+        const bool carried = it != rq.headers.end() && it->second == want;
+        if (rq.url.find("://bookorbit.test") == std::string::npos) {
+            const size_t h = rq.url.find("://") + 3;
+            printf("[FakeProxy] %s carried=%d\n", rq.url.substr(h, rq.url.find('/', h) - h).c_str(), carried ? 1 : 0);
+        } else if (!carried) {
+            blocked = true;
+            r.code = 302;
+            r.headers["Location"] = "https://login.proxy.test/";
+            r.body = "<html>login</html>";
+        }
+    }
+    if (!blocked) r = route(rq, st, dirty);
     if (dirty) saveState(st);
     r.headers["Date"] = httpDate(time(nullptr));
     printf("[FakeHttp] %s %s -> %d %s\n", rq.method.c_str(), path(rq.url).c_str(), r.code,

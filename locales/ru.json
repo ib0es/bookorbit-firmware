@@ -343,6 +343,8 @@
     "WEB_HTML_WIFI_SSID": "Имя Wi-Fi сети (SSID)",
     "WEB_HTML_WIFI_PASS": "Пароль Wi-Fi",
     "WEB_HTML_PASS_KEEP": "Пусто — оставить сохранённый",
+    "WEB_HTML_HTTP_HEADERS": "Дополнительные HTTP-заголовки (по одному «Имя: значение» в строке)",
+    "WEB_HTML_HTTP_HEADERS_HINT": "Отправляются только на сервер выше, например токен доступа обратного прокси. Пусто: сохранённые остаются; «-» — удалить их.",
     "WEB_HTML_SYNC_HEADING": "Синхронизация прогресса",
     "WEB_HTML_BTN_SAVE": "Сохранить настройки",
     "WEB_HTML_FOOTER": "Book Orbit • %DEVICE% • Автономный ридер E-Ink",

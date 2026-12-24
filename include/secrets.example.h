@@ -7,3 +7,6 @@
 #define DEFAULT_BOOKORBIT_USER ""
 #define DEFAULT_BOOKORBIT_PASS ""
 #define DEFAULT_BOOKORBIT_TOKEN ""
+// Extra request headers, "Name: value" lines, e.g. for Cloudflare Access:
+// "CF-Access-Client-Id: <id>.access\nCF-Access-Client-Secret: <secret>"
+#define DEFAULT_BOOKORBIT_HTTP_HEADERS ""

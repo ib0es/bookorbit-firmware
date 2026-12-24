@@ -31,6 +31,9 @@
 #ifndef DEFAULT_BOOKORBIT_TOKEN
 #define DEFAULT_BOOKORBIT_TOKEN ""
 #endif
+#ifndef DEFAULT_BOOKORBIT_HTTP_HEADERS
+#define DEFAULT_BOOKORBIT_HTTP_HEADERS ""
+#endif
 
 // Book Orbit API endpoints
 #define BOOKORBIT_OPDS_PATH "/api/v1/opds"

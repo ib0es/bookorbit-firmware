@@ -5,6 +5,7 @@
 #include <HTTPClient.h>
 #include <vector>
 #include "../core/bookorbit_protocol.h"
+#include "../core/extra_headers.h"
 #include "../core/wifi_failure.h"
 #include "../storage/book_records.h"
 
@@ -107,8 +108,22 @@ public:
     bool deleteBookmark(const String& serverHost, const String& username, const String& password, String& token,
                         int bookId, int bookmarkId);
 
+    // Extra request headers ("Name: value" lines, see core/extra_headers.h),
+    // sent with every request to `serverHost`'s origin and never to another
+    // host (an OPDS link elsewhere). A request that carries them does not
+    // follow redirects: HTTPClient keeps its headers across a redirect, also
+    // one to another host. The Book Orbit API itself does not redirect. Returns false and clears them when the text
+    // does not parse, so a broken entry never sends half a credential.
+    bool setExtraHeaders(const String& serverHost, const String& text);
+    size_t extraHeaderCount() const { return _extraHeaders.size(); }
+
 private:
     WifiFailure _lastWifiFailure = WifiFailure::None;
+    std::vector<ExtraHeaders::Header> _extraHeaders;
+    String _extraHeadersOrigin;
+    // http.begin(url) plus the extra headers when `url` is the server's origin.
+    void beginRequest(HTTPClient& http, const String& url);
+    bool carriesExtraHeaders(const String& url) const;
     // A request with the session token: logs in first when there is none, and
     // once more when the server answers 401. Returns the HTTP code (<0 on a
     // network error); the body of a 2xx answer goes to `response`.

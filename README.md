@@ -94,7 +94,7 @@ You can flash and configure the firmware directly from any Chromium-based browse
 2. Open the **Web Flasher** hosted on GitHub Pages: `https://ib0es.github.io/bookorbit-firmware/`.
    To run it locally: `cd web-flasher && npm ci && npm run dev` (the production build goes to `docs/`, which is built by CI and not stored in the repository).
 3. Select your device model (or choose Auto-detect).
-4. *(Optional)* Enter your Wi-Fi credentials and Book Orbit server URL — they will be written straight to NVS flash memory during installation.
+4. *(Optional)* Enter your Wi-Fi credentials and Book Orbit server URL — they will be written straight to NVS flash memory during installation. If the server sits behind an authenticating reverse proxy, add its headers under **Extra HTTP headers** (see [Server behind an authenticating proxy](#server-behind-an-authenticating-proxy)).
 5. Click **Install** and select the serial port for your device.
 
 ---
@@ -169,7 +169,8 @@ Place a `config.json` file in the root directory of your MicroSD card:
   "wifi_pass": "Your_WiFi_Password",
   "server_url": "http://192.168.1.100:3000",
   "username": "your_username",
-  "password": "your_password"
+  "password": "your_password",
+  "http_headers": ""
 }
 ```
 
@@ -181,7 +182,22 @@ Copy `include/secrets.example.h` to `include/secrets.h` (this file is ignored by
 #define DEFAULT_BOOKORBIT_HOST     "http://192.168.1.100:3000"
 #define DEFAULT_BOOKORBIT_USER     "your_username"
 #define DEFAULT_BOOKORBIT_PASS     "your_password"
+#define DEFAULT_BOOKORBIT_HTTP_HEADERS ""   // optional, see below
 ```
+
+### Server behind an authenticating proxy
+
+If Book Orbit is published behind a login proxy (Cloudflare Access, Pangolin, oauth2-proxy, ...), the reader cannot do the proxy's browser login. Give it the proxy's machine credentials as **extra HTTP headers**, one `Name: value` per line, in the web flasher, the device's web setup page, or `http_headers` in `config.json` (lines separated by `\n`). For a Cloudflare Access service token:
+
+```
+CF-Access-Client-Id: <client id>.access
+CF-Access-Client-Secret: <client secret>
+```
+
+* The headers are sent with every request to the configured server's origin (scheme, host and port) and never to another host, such as an OPDS link or cover elsewhere. Requests that carry them do not follow redirects.
+* `Authorization`, `Host`, `Cookie` and the other headers the reader sets itself cannot be overridden. Up to 8 headers, 2048 bytes in all.
+* They are stored like the server password: in NVS and in `config.json` on the card, in plain text. Use a credential for this device only, so it can be revoked on its own.
+* On the web setup page an empty field keeps the saved headers and `-` removes them.
 
 ---
 

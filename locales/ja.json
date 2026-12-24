@@ -343,6 +343,8 @@
     "WEB_HTML_WIFI_SSID": "Wi-Fiネットワーク名（SSID）",
     "WEB_HTML_WIFI_PASS": "Wi-Fiパスワード",
     "WEB_HTML_PASS_KEEP": "保存済みのパスワードを使う場合は空欄のまま",
+    "WEB_HTML_HTTP_HEADERS": "追加の HTTP ヘッダー（1 行に「名前: 値」を 1 つ）",
+    "WEB_HTML_HTTP_HEADERS_HINT": "上のサーバーにのみ送信されます（例: リバースプロキシのアクセストークン）。空欄なら保存済みのものを保持し、- で削除します。",
     "WEB_HTML_SYNC_HEADING": "読書の進み具合を同期",
     "WEB_HTML_BTN_SAVE": "設定を保存",
     "WEB_HTML_FOOTER": "Book Orbit • %DEVICE% • スタンドアロン型E-Inkリーダー",

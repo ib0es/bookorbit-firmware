@@ -1,7 +1,7 @@
 import React from 'react';
 import { useI18n } from '../context/i18n';
 import { DeviceInitialConfig } from '../types';
-import { Server, Wifi, ChevronDown, User, KeyRound, Globe } from 'lucide-react';
+import { Server, Wifi, ChevronDown, User, KeyRound, Globe, ShieldCheck } from 'lucide-react';
 
 interface InitialConfigBoxProps {
   config: DeviceInitialConfig;
@@ -20,7 +20,12 @@ export const InitialConfigBox: React.FC<InitialConfigBoxProps> = ({ config, onCh
   };
 
   const hasAnyConfig = Boolean(
-    config.serverUrl?.trim() || config.username?.trim() || config.password || config.wifiSsid || config.wifiPass,
+    config.serverUrl?.trim() ||
+    config.username?.trim() ||
+    config.password ||
+    config.wifiSsid ||
+    config.wifiPass ||
+    config.httpHeaders?.trim(),
   );
 
   return (
@@ -97,6 +102,23 @@ export const InitialConfigBox: React.FC<InitialConfigBoxProps> = ({ config, onCh
                 className="w-full bg-[#0b112c] border border-[#17234d] focus:border-cyan-400 rounded-lg px-3 py-2 text-xs text-white placeholder-[#8a9fc2]/40 outline-none transition-colors"
               />
             </div>
+          </div>
+          <div>
+            <label className="block text-[11px] text-[#8a9fc2] mb-1 flex items-center gap-1">
+              <ShieldCheck className="w-3 h-3" />
+              <span>{t('setup_http_headers')}</span>
+            </label>
+            <textarea
+              rows={3}
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              value={config.httpHeaders || ''}
+              onChange={(e) => handleChange('httpHeaders', e.target.value)}
+              placeholder={'CF-Access-Client-Id: <id>.access\nCF-Access-Client-Secret: <secret>'}
+              className="w-full bg-[#0b112c] border border-[#17234d] focus:border-cyan-400 rounded-lg px-3 py-2 text-xs text-white placeholder-[#8a9fc2]/40 outline-none transition-colors font-mono resize-y"
+            />
+            <p className="mt-1 text-[10px] text-[#8a9fc2] leading-relaxed">{t('setup_http_headers_hint')}</p>
           </div>
         </div>
 

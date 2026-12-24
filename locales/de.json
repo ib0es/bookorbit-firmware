@@ -343,6 +343,8 @@
     "WEB_HTML_WIFI_SSID": "WLAN-Name (SSID)",
     "WEB_HTML_WIFI_PASS": "WLAN-Passwort",
     "WEB_HTML_PASS_KEEP": "Leer lassen, um das gespeicherte Passwort zu behalten",
+    "WEB_HTML_HTTP_HEADERS": "Zusätzliche HTTP-Header (ein „Name: Wert“ pro Zeile)",
+    "WEB_HTML_HTTP_HEADERS_HINT": "Werden nur an den Server oben gesendet, z. B. das Zugriffstoken eines Reverse-Proxys. Leer lassen behält die gespeicherten; - entfernt sie.",
     "WEB_HTML_SYNC_HEADING": "Lesefortschritt synchronisieren",
     "WEB_HTML_BTN_SAVE": "Einstellungen speichern",
     "WEB_HTML_FOOTER": "Book Orbit • %DEVICE% • Eigenständiger E-Ink-Reader",

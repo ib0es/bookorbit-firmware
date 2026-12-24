@@ -37,6 +37,8 @@ bool ConfigStore::load(AppConfig& cfg) {
                 else if (doc["pass"].is<const char*>())
                     cfg.bookOrbitPass = doc["pass"].as<String>();
 
+                if (doc["http_headers"].is<const char*>()) cfg.httpHeaders = doc["http_headers"].as<String>();
+
                 if (doc["token"].is<const char*>()) {
                     cfg.authToken = doc["token"].as<String>();
                     cfg.authToken.trim();
@@ -164,6 +166,7 @@ bool ConfigStore::load(AppConfig& cfg) {
             cfg.bookOrbitUser = prefs.getString("username", cfg.bookOrbitUser);
             cfg.bookOrbitPass = prefs.getString("password", cfg.bookOrbitPass);
             cfg.authToken = prefs.getString("token", cfg.authToken);
+            cfg.httpHeaders = prefs.getString("http_headers", cfg.httpHeaders);
             if (prefs.isKey("reader_font")) {
                 cfg.readerFont = prefs.getString("reader_font", cfg.readerFont);
             }
@@ -189,9 +192,9 @@ bool ConfigStore::save(const AppConfig& cfg) {
         const struct {
             const char* key;
             const String& value;
-        } fields[] = {{"server_url", cfg.serverHost},  {"wifi_ssid", cfg.wifiSsid},     {"wifi_pass", cfg.wifiPass},
-                      {"username", cfg.bookOrbitUser}, {"password", cfg.bookOrbitPass}, {"token", cfg.authToken},
-                      {"reader_font", cfg.readerFont}};
+        } fields[] = {{"server_url", cfg.serverHost},    {"wifi_ssid", cfg.wifiSsid},     {"wifi_pass", cfg.wifiPass},
+                      {"username", cfg.bookOrbitUser},   {"password", cfg.bookOrbitPass}, {"token", cfg.authToken},
+                      {"http_headers", cfg.httpHeaders}, {"reader_font", cfg.readerFont}};
         for (const auto& f : fields) {
             if (f.value.length() == 0) {
                 if (prefs.isKey(f.key)) prefs.remove(f.key);
@@ -211,6 +214,7 @@ bool ConfigStore::save(const AppConfig& cfg) {
     doc["username"] = cfg.bookOrbitUser;
     doc["password"] = cfg.bookOrbitPass;
     doc["token"] = cfg.authToken;
+    doc["http_headers"] = cfg.httpHeaders;
     doc["sync_on_boot"] = cfg.syncOnBoot;
     doc["sync_on_sleep"] = cfg.syncOnSleep;
     doc["sync_on_close"] = cfg.syncOnClose;

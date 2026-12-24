@@ -247,6 +247,7 @@ void AppController::applyConfig() {
     Buttons.setSleepHoldSec(c.sleepHoldSec);
     PowerService::setWakeHoldSec(c.wakeHoldSec);
     LibraryManager::getInstance().setHideCompleted(c.hideCompleted);
+    BookOrbit.setExtraHeaders(c.serverHost, c.httpHeaders);
 }
 
 // The background layout waits this long after a key: quick page turns run
