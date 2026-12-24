@@ -83,6 +83,8 @@ export interface DeviceInitialConfig {
   password?: string;
   wifiSsid?: string;
   wifiPass?: string;
+  /** Extra HTTP request headers for the server, "Name: value" lines (src/core/extra_headers.h). */
+  httpHeaders?: string;
 }
 
 /** 'clean': erase whole flash; 'update': keep the NVS partition (settings, token). */
